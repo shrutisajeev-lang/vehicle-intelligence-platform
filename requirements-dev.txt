@@ -1,0 +1,7 @@
+-r requirements.txt
+pytest>=8
+pytest-asyncio>=0.23
+# only for training / re-exporting models (not needed to serve the API)
+ultralytics>=8.2
+onnx
+onnxslim

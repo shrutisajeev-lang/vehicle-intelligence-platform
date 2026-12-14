@@ -1,0 +1,153 @@
+{
+  "record_id": "SR-20261214-FA2822A0",
+  "created_at": "2026-12-14T09:51:50.346041Z",
+  "status": "needs_review",
+  "vehicle": {
+    "detected_type": "truck",
+    "detected_body_style": "pickup truck",
+    "detection_confidence": 0.5513,
+    "vin": "MAT523102P5L77777",
+    "make": "Tata Motors",
+    "model": "Ace Gold",
+    "year": 2023,
+    "body_class": "Pickup Truck",
+    "vehicle_type": "truck",
+    "fuel_type": "Diesel",
+    "registration_number": "HR26GG1100",
+    "odometer_km": 64000,
+    "last_service_date": "2025-05-27",
+    "owner_name": "Sample Fleet Ltd",
+    "source": [
+      "registry:vehicle_metadata.csv"
+    ],
+    "warnings": []
+  },
+  "customer_request": {
+    "message": "Someone reversed into my pickup in the parking lot - scratches and rust on the side. I want to file an insurance claim. Can you pick it up tomorrow at 10am?",
+    "primary_intent": "insurance_claim",
+    "secondary_intents": [
+      "repair_request"
+    ],
+    "confidence": 0.73,
+    "urgency": "medium",
+    "entities": {
+      "symptoms": [
+        "rust",
+        "scratch"
+      ],
+      "preferred_date": "2026-12-15",
+      "preferred_time": "10am",
+      "pickup_drop_required": true
+    },
+    "reported_issues": [
+      "rust",
+      "scratch"
+    ],
+    "sentiment": "neutral",
+    "summary": "Customer wants insurance claim; issues: rust, scratch.",
+    "engine": "rule-based-fallback"
+  },
+  "damage_assessment": {
+    "model": "heuristic-cv-v1 (train damage model for production accuracy)",
+    "damage_count": 2,
+    "damages": [
+      {
+        "damage_type": "rust",
+        "severity": "moderate",
+        "confidence": 0.5438,
+        "bbox": {
+          "x1": 598.0,
+          "y1": 108.0,
+          "x2": 642.0,
+          "y2": 142.0
+        },
+        "location": "middle-right (image perspective)",
+        "area_ratio": 0.0706
+      },
+      {
+        "damage_type": "scratch",
+        "severity": "moderate",
+        "confidence": 0.42,
+        "bbox": {
+          "x1": 509.0,
+          "y1": 135.0,
+          "x2": 553.0,
+          "y2": 159.0
+        },
+        "location": "lower-left (image perspective)",
+        "area_ratio": 0.0498
+      }
+    ],
+    "max_severity": "moderate"
+  },
+  "consistency_checks": [
+    {
+      "check": "vehicle_in_image",
+      "status": "pass",
+      "detail": "Detected car (55%)."
+    },
+    {
+      "check": "vehicle_type_vs_registry",
+      "status": "pass",
+      "detail": "Camera was split between car and truck; registry body 'Pickup Truck' resolves it to truck."
+    },
+    {
+      "check": "reported_vs_visible_damage",
+      "status": "pass",
+      "detail": "Customer reports ['rust', 'scratch']; camera confirms ['rust', 'scratch']."
+    },
+    {
+      "check": "vin_format",
+      "status": "pass",
+      "detail": "VIN structure and check digit valid."
+    }
+  ],
+  "recommended_services": [
+    {
+      "code": "BD-RST",
+      "description": "Rust treatment, anti-corrosion and repaint - middle-right (image perspective)",
+      "reason": "Camera: rust (moderate, 54%)",
+      "est_cost_inr_min": 6400,
+      "est_cost_inr_max": 16000,
+      "priority": "medium"
+    },
+    {
+      "code": "BD-SCR",
+      "description": "Scratch repair, polish / panel repaint - lower-left (image perspective)",
+      "reason": "Camera: scratch (moderate, 42%)",
+      "est_cost_inr_min": 4000,
+      "est_cost_inr_max": 9600,
+      "priority": "medium"
+    },
+    {
+      "code": "IN-CLM",
+      "description": "Insurance claim documentation & surveyor coordination",
+      "reason": "Customer intent: insurance_claim",
+      "est_cost_inr_min": 0,
+      "est_cost_inr_max": 0,
+      "priority": "medium"
+    }
+  ],
+  "estimated_total_inr": {
+    "min": 10400,
+    "max": 25600
+  },
+  "overall_priority": "medium",
+  "requires_human_review": true,
+  "technician_notes": "2023 Tata Motors Ace Gold (HR26GG1100). Camera found: rust [moderate] at middle-right (image perspective), scratch [moderate] at lower-left (image perspective). Request (medium urgency): Customer wants insurance claim; issues: rust, scratch. Next: BD-RST; BD-SCR; IN-CLM. [Review: damage assessed by heuristic fallback model, insurance claims always need surveyor review]",
+  "pipeline": {
+    "timings_ms": {
+      "intent": 3.2,
+      "metadata": 1.6,
+      "vision": 63.6,
+      "fusion": 0.2,
+      "llm_notes": 0.0,
+      "total": 64.0
+    },
+    "models": {
+      "vehicle": "yolov8-onnx:yolov8n.onnx",
+      "damage": "heuristic-cv-v1 (train damage model for production accuracy)",
+      "intent": "rule-based-fallback"
+    }
+  }
+}

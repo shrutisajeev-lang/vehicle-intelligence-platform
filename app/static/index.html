@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vehicle Intelligence Platform</title>
+<style>
+  :root { --bg:#0f1216; --panel:#171b21; --line:#262c35; --ink:#e7eaee; --mute:#8b94a1; --acc:#3fb68b; --warn:#e0a23b; --bad:#e5534b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:18px 28px; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; letter-spacing:.2px; }
+  header .m { color:var(--mute); font-size:12px; }
+  header a { color:var(--acc); margin-left:auto; text-decoration:none; font-size:13px; }
+  main { display:grid; grid-template-columns: 380px 1fr; gap:18px; padding:18px 28px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  label { display:block; color:var(--mute); font-size:12px; margin:12px 0 4px; }
+  input, textarea { width:100%; background:#0f1216; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:8px; font:inherit; }
+  textarea { min-height:96px; resize:vertical; }
+  button { background:var(--acc); color:#06140e; border:0; border-radius:6px; padding:9px 14px; font-weight:600; cursor:pointer; margin-top:14px; }
+  button.sec { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  button:disabled { opacity:.5; cursor:wait; }
+  .tabs { display:flex; gap:6px; margin-bottom:6px; }
+  .tabs button { margin:0; background:transparent; color:var(--mute); border:1px solid var(--line); }
+  .tabs button.on { color:var(--ink); border-color:var(--acc); }
+  .media { width:100%; border-radius:8px; background:#000; min-height:220px; display:block; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+  @media (max-width: 1200px) { .grid { grid-template-columns: 1fr; } }
+  .kv { display:grid; grid-template-columns: 150px 1fr; gap:4px 10px; font-size:13px; }
+  .kv div:nth-child(odd) { color:var(--mute); }
+  .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; border:1px solid var(--line); margin:0 4px 4px 0; }
+  .pass { color:var(--acc); border-color:var(--acc); } .warn { color:var(--warn); border-color:var(--warn); }
+  .fail { color:var(--bad); border-color:var(--bad); } .skipped { color:var(--mute); }
+  table { width:100%; border-collapse:collapse; font-size:13px; } td, th { padding:6px 4px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { color:var(--mute); font-weight:500; } td.n { text-align:right; white-space:nowrap; }
+  pre { background:#0b0d10; border:1px solid var(--line); border-radius:8px; padding:12px; max-height:420px; overflow:auto; font-size:12px; }
+  h3 { margin:0 0 10px; font-size:14px; }
+  .muted { color:var(--mute); } .sm { font-size:12px; }
+  .examples button { margin:6px 6px 0 0; padding:4px 8px; font-weight:500; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Vehicle Intelligence Platform</h1>
+  <span class="m" id="models">loading models…</span>
+  <a href="/docs" target="_blank">API docs →</a>
+</header>
+<main>
+  <section class="card">
+    <div class="tabs"><button id="tUp" class="on">Upload</button><button id="tLive">Live camera</button></div>
+    <div id="upPane">
+      <label>Vehicle photo</label><input type="file" id="img" accept="image/*" />
+    </div>
+    <div id="livePane" style="display:none">
+      <video id="video" class="media" autoplay playsinline muted></video>
+      <div class="sm muted" id="liveStats">camera off</div>
+      <button class="sec" id="camBtn">Start camera</button>
+    </div>
+    <label>Customer message</label>
+    <textarea id="msg" placeholder="e.g. Someone reversed into my car, rear bumper has a big dent and scratches. Need an insurance claim. Can you pick it up tomorrow 10am?"></textarea>
+    <div class="examples sm muted">Try:
+      <button class="sec" data-ex="Someone reversed into my car in the parking lot, rear bumper has a big dent and scratches. I want to file an insurance claim with ICICI Lombard. Can you pick it up tomorrow at 10am?">claim</button>
+      <button class="sec" data-ex="Car is due for its 40000 km service, also brakes are making a squeal noise. Please book a slot on Saturday.">service</button>
+      <button class="sec" data-ex="Stuck on the highway, car won't start and there is smoke from the bonnet. Need help urgently!">roadside</button>
+    </div>
+    <label>VIN (optional)</label><input id="vin" placeholder="MALBM51C5PM123456" />
+    <label>Registration no. (optional)</label><input id="reg" placeholder="MH12CD5678" />
+    <label>Extra metadata JSON (optional)</label><input id="meta" placeholder='{"odometer_km": 39800}' />
+    <button id="go">Analyze &amp; create service record</button>
+    <p class="sm muted">Sample registry entries: <code>MH12CD5678</code> (Creta), <code>KA01AB1234</code> (Swift), <code>KA03HY2211</code> (Activa).</p>
+  </section>
+
+  <section>
+    <div class="grid">
+      <div class="card"><h3>Vision</h3><img id="ann" class="media" alt="" /><div id="visInfo" class="sm muted" style="margin-top:8px">No image analysed yet.</div></div>
+      <div class="card"><h3>Service record</h3><div id="summary" class="muted">Run an analysis to generate a record.</div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Raw JSON</h3><pre id="raw">{}</pre></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const inr = (n) => "₹" + Number(n).toLocaleString("en-IN");
+let mode = "up", ws = null, stream = null, sending = false, timer = null;
+
+fetch("/health").then(r => r.json()).then(h => {
+  $("models").textContent = `vehicle: ${h.models.vehicle} · damage: ${h.models.damage} · intent: ${h.models.intent}`;
+});
+document.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => $("msg").value = b.dataset.ex);
+$("tUp").onclick = () => { mode = "up"; $("tUp").classList.add("on"); $("tLive").classList.remove("on"); $("upPane").style.display=""; $("livePane").style.display="none"; };
+$("tLive").onclick = () => { mode = "live"; $("tLive").classList.add("on"); $("tUp").classList.remove("on"); $("upPane").style.display="none"; $("livePane").style.display=""; };
+
+function renderVision(v, ann) {
+  if (ann) $("ann").src = ann;
+  if (!v) { $("visInfo").textContent = "No image."; return; }
+  const pv = v.primary_vehicle;
+  $("visInfo").innerHTML = (pv ? `<b>${esc(pv.vehicle_type)}</b> · ${esc(pv.sub_type || "")} · ${(pv.confidence*100).toFixed(0)}%` : "No vehicle detected")
+    + ` · ${v.damages.length} damage region(s) · ${v.latency_ms} ms`
+    + (v.damages.length ? "<br>" + v.damages.map(d => `<span class="pill">${esc(d.damage_type)} · ${esc(d.severity)} · ${esc(d.location)}</span>`).join("") : "");
+}
+
+function renderRecord(r) {
+  const veh = r.vehicle, cr = r.customer_request;
+  const vname = [veh.year, veh.make, veh.model].filter(Boolean).join(" ") || veh.detected_type || "—";
+  $("summary").innerHTML = `
+    <div class="kv">
+      <div>Record</div><div><b>${esc(r.record_id)}</b> <span class="pill ${r.status === "ready" ? "pass" : "warn"}">${esc(r.status)}</span></div>
+      <div>Vehicle</div><div>${esc(vname)} ${veh.registration_number ? "· " + esc(veh.registration_number) : ""}</div>
+      <div>Detected type</div><div>${esc(veh.detected_type || "—")} ${veh.detected_body_style ? "(" + esc(veh.detected_body_style) + ")" : ""}</div>
+      <div>Intent</div><div>${esc(cr.primary_intent)} ${cr.secondary_intents.map(s => `<span class="pill">${esc(s)}</span>`).join("")}</div>
+      <div>Urgency / priority</div><div>${esc(cr.urgency)} / <b>${esc(r.overall_priority)}</b></div>
+      <div>Estimate</div><div><b>${inr(r.estimated_total_inr.min)} – ${inr(r.estimated_total_inr.max)}</b></div>
+    </div>
+    <h3 style="margin-top:14px">Consistency checks</h3>
+    ${r.consistency_checks.map(c => `<div class="sm"><span class="pill ${c.status}">${c.status}</span>${esc(c.check)} — <span class="muted">${esc(c.detail)}</span></div>`).join("")}
+    <h3 style="margin-top:14px">Recommended services</h3>
+    <table><tr><th>Code</th><th>Service</th><th>Priority</th><th class="n">Est.</th></tr>
+      ${r.recommended_services.map(s => `<tr><td>${esc(s.code)}</td><td>${esc(s.description)}<div class="sm muted">${esc(s.reason)}</div></td><td>${esc(s.priority)}</td><td class="n">${inr(s.est_cost_inr_min)}–${inr(s.est_cost_inr_max)}</td></tr>`).join("") || '<tr><td colspan="4" class="muted">none</td></tr>'}
+    </table>
+    <h3 style="margin-top:14px">Technician notes</h3><div class="sm">${esc(r.technician_notes)}</div>
+    <div class="sm muted" style="margin-top:8px">Timings: ${Object.entries(r.pipeline.timings_ms).map(([k,v]) => `${k} ${v}ms`).join(" · ")}</div>`;
+  $("raw").textContent = JSON.stringify(r, null, 2);
+}
+
+async function analyzeUpload() {
+  const fd = new FormData();
+  if ($("img").files[0]) fd.append("image", $("img").files[0]);
+  fd.append("message", $("msg").value);
+  if ($("vin").value) fd.append("vin", $("vin").value);
+  if ($("reg").value) fd.append("registration_number", $("reg").value);
+  if ($("meta").value) fd.append("metadata", $("meta").value);
+  $("go").disabled = true;
+  try {
+    const r = await fetch("/api/v1/analyze", { method: "POST", body: fd });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.detail || r.statusText);
+    renderVision(j.vision, j.annotated_image); renderRecord(j.record);
+  } catch (e) { $("summary").textContent = "Error: " + e.message; }
+  finally { $("go").disabled = false; }
+}
+
+// ---------------- live mode (WebSocket) ----------------
+function wsUrl() { return (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/stream"; }
+$("camBtn").onclick = async () => {
+  if (stream) { stopLive(); return; }
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: 960 } }); }
+  catch (e) { $("liveStats").textContent = "Camera unavailable: " + e.message; return; }
+  $("video").srcObject = stream; $("camBtn").textContent = "Stop camera";
+  ws = new WebSocket(wsUrl());
+  ws.onmessage = (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.type === "frame_result") { sending = false; renderVision(m.vision, m.annotated_image);
+      $("liveStats").textContent = `live · ${m.fps} fps processed · ${m.dropped} stale frames dropped`; }
+    if (m.type === "record") { renderRecord(m.record); $("go").disabled = false; }
+  };
+  ws.onopen = () => { timer = setInterval(sendFrame, 150); };
+};
+function sendFrame() {
+  if (!ws || ws.readyState !== 1 || sending) return;
+  const v = $("video"); if (!v.videoWidth) return;
+  const c = document.createElement("canvas"); const s = Math.min(1, 640 / v.videoWidth);
+  c.width = v.videoWidth * s; c.height = v.videoHeight * s;
+  c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+  sending = true; ws.send(JSON.stringify({ type: "frame", image: c.toDataURL("image/jpeg", 0.7) }));
+}
+function stopLive() { clearInterval(timer); stream?.getTracks().forEach(t => t.stop()); stream = null; ws?.close(); ws = null; $("camBtn").textContent = "Start camera"; $("liveStats").textContent = "camera off"; }
+function finalizeLive() {
+  if (!ws || ws.readyState !== 1) { $("summary").textContent = "Start the camera first."; return; }
+  ws.send(JSON.stringify({ type: "context", message: $("msg").value, vin: $("vin").value || null, registration_number: $("reg").value || null }));
+  ws.send(JSON.stringify({ type: "finalize" })); $("go").disabled = true;
+}
+$("go").onclick = () => mode === "up" ? analyzeUpload() : finalizeLive();
+</script>
+</body>
+</html>

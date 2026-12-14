@@ -1,0 +1,9 @@
+.git
+__pycache__
+*.pyc
+.pytest_cache
+records_store
+training/runs
+training/yolo_damage_ds
+*.pt
+.env

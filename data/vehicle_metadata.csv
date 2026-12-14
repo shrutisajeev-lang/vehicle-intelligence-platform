@@ -1,0 +1,13 @@
+vin,registration_number,make,model,year,body_class,fuel_type,odometer_km,last_service_date,owner_name
+MA3EWDE1800A12345,KA01AB1234,Maruti Suzuki,Swift,2021,Hatchback,Petrol,42150,2025-08-12,Sample Owner 1
+MALBM51C5PM123456,MH12CD5678,Hyundai India,Creta,2023,SUV,Diesel,18320,2025-11-02,Sample Owner 2
+MAT448025N2K65432,DL3CAF9087,Tata Motors,Nexon EV,2022,SUV,Electric,30500,2025-06-21,Sample Owner 3
+MBJGA3GS40N012345,TN09BX4455,Toyota Kirloskar,Innova Crysta,2020,MPV,Diesel,88010,2025-09-30,Sample Owner 4
+MAKGM6631MN234567,KA05MN7788,Honda Cars India,City,2021,Sedan,Petrol,51200,2025-04-18,Sample Owner 5
+MA1TA2YP8L2B54321,MH14EF3321,Mahindra,Scorpio-N,2024,SUV,Diesel,9600,2025-10-05,Sample Owner 6
+ME4JF50A5P8001234,KA03HY2211,Honda Motorcycle India,Activa 6G,2023,Scooter,Petrol,12040,2025-07-14,Sample Owner 7
+MD2A11CZ7PWA12345,GJ01KL6543,Bajaj Auto,Pulsar NS200,2023,Motorcycle,Petrol,15800,2025-03-09,Sample Owner 8
+MAT523102P5L77777,HR26GG1100,Tata Motors,Ace Gold,2023,Pickup Truck,Diesel,64000,2025-05-27,Sample Fleet Ltd
+MC2BBRRC7PJ090909,KA51BUS999,Eicher / Volvo,Skyline Pro,2023,Bus,Diesel,120400,2025-10-28,Sample Transport Co
+5YJ3E1EA2KF317000,KA01EV0001,Tesla,Model 3,2019,Sedan,Electric,40100,2025-01-15,Sample Owner 9
+1HGCV1F37LA012345,MH01ZZ4321,Honda (USA),Accord,2020,Sedan,Petrol,35500,2025-02-11,Sample Owner 10
